@@ -8,6 +8,12 @@ import {
   getDailyHistoryKey,
   getDailyStreak,
 } from '../utils/DailyChallenge';
+import {
+  getSavedAccount,
+  setSavedAccount,
+  fetchLeaderboard,
+  PlayerAccount,
+} from '../utils/CloudLeaderboard';
 
 interface LevelSelectProps {
   practiceMode?: boolean;
@@ -15,6 +21,7 @@ interface LevelSelectProps {
   onSelectLevel: (level: Level) => void;
   onFreePlay: () => void;
   onDailyChallenge: () => void;
+  onAccountLogin?: (username: string) => Promise<void>;
   t?: Translations;
 }
 
@@ -29,7 +36,7 @@ const WORLD_COLORS: Record<string, string> = {
 const WORLD_HEADER_COLORS: Record<string, string> = {
   addition: '#FFD93D',
   subtraction: '#4FC3F7',
-  multiplication: '#9C64DC',
+  multiplication: '#CE93D8',
   division: '#4DB6AC',
   mixed: '#FF8A80',
 };
@@ -73,9 +80,11 @@ function StarDisplay({ count }: { count: number }) {
 function DailyChallengeCard({
   onPlay,
   practiceMode,
+  t,
 }: {
   onPlay: () => void;
   practiceMode: boolean;
+  t?: Translations;
 }) {
   const [today, setToday] = useState(() => new Date());
   useEffect(() => {
@@ -83,7 +92,6 @@ function DailyChallengeCard({
     const refresh = () => {
       const now = new Date();
       const midnight = new Date(now);
-      // Advance the local date, not a fixed 24 hours (DST can change the day).
       midnight.setHours(24, 0, 0, 0);
       setToday(now);
       window.clearTimeout(timer);
@@ -122,25 +130,29 @@ function DailyChallengeCard({
 
   return (
     <View style={styles.dailyCard}>
-      <Text style={styles.dailyTitle}>Tantangan Harian</Text>
+      <Text style={styles.dailyTitle}>
+        {t ? t.dailyChallenge : 'Tantangan Harian'}
+      </Text>
       <Text style={styles.dailyDate}>{dateStr}</Text>
       {streak > 0 && (
         <Text style={styles.dailyStreak}>
-          {'\uD83D\uDD25'} {streak} hari beruntun
+          {'\uD83D\uDD25'} {streak} {t ? t.dayStreak : 'hari beruntun'}
         </Text>
       )}
       {completedToday ? (
-        <View style={styles.dailySelesai}>
-          <Text style={styles.dailySelesaiText}>Selesai {'\u2713'}</Text>
+        <View style={styles.dailyCompleted}>
+          <Text style={styles.dailyCompletedText}>
+            {t ? t.completed : 'Selesai'} {'\u2713'}
+          </Text>
           <Text style={styles.dailyScore}>
-            Score: {todayResult.score} | Accuracy: {todayResult.accuracy}%
+            Skor: {todayResult.score} | Akurasi: {todayResult.accuracy}%
           </Text>
         </View>
       ) : (
         <TouchableOpacity
           style={styles.dailyPlayButton}
           onPress={onPlay}
-          accessibilityLabel="Play today's daily challenge"
+          accessibilityLabel="Mainkan Tantangan Harian"
           accessibilityRole="button"
           testID="daily-challenge-button"
         >
@@ -157,17 +169,127 @@ export default function LevelSelect({
   onSelectLevel,
   onFreePlay,
   onDailyChallenge,
+  onAccountLogin,
   t,
 }: LevelSelectProps) {
   const worlds = getWorlds();
+  const [accountName, setAccountName] = useState(() => getSavedAccount());
+  const [inputName, setInputName] = useState(() => getSavedAccount());
+  const [showRank, setShowRank] = useState(false);
+  const [leaders, setLeaders] = useState<PlayerAccount[]>([]);
+  const [loadingRank, setLoadingRank] = useState(false);
+
+  const loadRankings = async () => {
+    setLoadingRank(true);
+    const data = await fetchLeaderboard();
+    setLeaders(data);
+    setLoadingRank(false);
+  };
+
+  useEffect(() => {
+    if (showRank) loadRankings();
+  }, [showRank]);
+
+  const handleSaveAccount = async () => {
+    const clean = setSavedAccount(inputName);
+    setAccountName(clean);
+    setInputName(clean);
+    if (clean && onAccountLogin) {
+      await onAccountLogin(clean);
+    }
+    if (showRank) loadRankings();
+  };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{t ? t.selectLevel : 'Select a Level'}</Text>
+      {/* MENU BUAT AKUN & PERINGKAT */}
+      <View style={styles.accountCard}>
+        <View style={styles.accountHeaderRow}>
+          <Text style={styles.accountTitle}>
+            {accountName
+              ? `\uD83D\uDC64 Akun Aktif: ${accountName}`
+              : '\uD83D\uDC64 Buat / Masuk Akun Siswa'}
+          </Text>
+          <TouchableOpacity
+            style={styles.rankToggleBtn}
+            onPress={() => setShowRank(!showRank)}
+          >
+            <Text style={styles.rankToggleText}>
+              {showRank ? 'Tutup Peringkat' : '\uD83C\uDFC6 Peringkat'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.accountInputRow}>
+          <input
+            value={inputName}
+            onChange={(e) => setInputName(e.target.value)}
+            placeholder="Ketik nama / username kamu..."
+            style={{
+              flex: 1,
+              padding: '8px 12px',
+              borderRadius: 8,
+              border: '1px solid rgba(255,255,255,0.4)',
+              backgroundColor: 'rgba(255,255,255,0.15)',
+              color: '#fff',
+              fontSize: 14,
+            }}
+          />
+          <TouchableOpacity
+            style={styles.accountSaveBtn}
+            onPress={handleSaveAccount}
+          >
+            <Text style={styles.accountSaveText}>
+              {accountName ? 'Ganti / Sinkron' : 'Buat Akun'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {showRank && (
+          <View style={styles.leaderboardBox}>
+            <View style={styles.lbHeaderRow}>
+              <Text style={styles.lbTitle}>
+                {'\uD83C\uDFC6'} Papan Peringkat Top 10
+              </Text>
+              <TouchableOpacity onPress={loadRankings}>
+                <Text style={styles.lbRefresh}>Refresh</Text>
+              </TouchableOpacity>
+            </View>
+            {loadingRank ? (
+              <Text style={styles.lbEmpty}>Memuat data peringkat...</Text>
+            ) : leaders.length === 0 ? (
+              <Text style={styles.lbEmpty}>
+                Belum ada data. Buat akun & mainkan level untuk masuk peringkat!
+              </Text>
+            ) : (
+              leaders.map((item, idx) => (
+                <View key={idx} style={styles.lbRow}>
+                  <Text style={styles.lbRank}>
+                    {idx === 0
+                      ? '\uD83E\uDD47'
+                      : idx === 1
+                        ? '\uD83E\uDD48'
+                        : idx === 2
+                          ? '\uD83E\uDD49'
+                          : `#${idx + 1}`}
+                  </Text>
+                  <Text style={styles.lbName}>{item.username}</Text>
+                  <Text style={styles.lbStats}>
+                    {'\u2605'} {item.totalStars} | {item.highScore} pts
+                  </Text>
+                </View>
+              ))
+            )}
+          </View>
+        )}
+      </View>
+
+      <Text style={styles.title}>{t ? t.selectLevel : 'Pilih Level'}</Text>
 
       <DailyChallengeCard
         onPlay={onDailyChallenge}
         practiceMode={practiceMode}
+        t={t}
       />
 
       {worlds.map((w) => (
@@ -198,220 +320,3 @@ export default function LevelSelect({
                             WORLD_COLORS[level.world] ||
                             'rgba(255,255,255,0.2)',
                         }
-                      : styles.levelLocked,
-                  ]}
-                  onPress={() => unlocked && onSelectLevel(level)}
-                  disabled={!unlocked}
-                  accessibilityLabel={
-                    unlocked
-                      ? `${level.label}${level.isBoss ? ' Boss' : ''}${completed ? `, ${stars} stars` : ''}`
-                      : `${level.label} locked`
-                  }
-                  accessibilityRole="button"
-                  accessibilityState={{ disabled: !unlocked }}
-                  testID={`level-${level.id}`}
-                >
-                  {unlocked ? (
-                    <>
-                      <Text style={styles.levelLabel}>
-                        {level.isBoss ? '\uD83D\uDC79' : level.id}
-                      </Text>
-                      <Text style={styles.levelDifficulty}>
-                        {level.difficulty === 'easy' ? 'Mudah' : level.difficulty === 'medium' ? 'Sedang' : 'Sulit'}
-                      </Text>
-                      {completed && <StarDisplay count={stars} />}
-                    </>
-                  ) : (
-                    <>
-                      <Text style={styles.lockIcon}>{'\uD83D\uDD12'}</Text>
-                      <Text style={styles.levelLabelLocked}>{level.id}</Text>
-                    </>
-                  )}
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </View>
-      ))}
-
-      <TouchableOpacity
-        style={styles.freePlayButton}
-        onPress={onFreePlay}
-        accessibilityLabel="Free Play mode"
-        accessibilityRole="button"
-        testID="free-play-button"
-      >
-        <Text style={styles.freePlayText}>{t ? t.freePlay : 'Free Play'}</Text>
-      </TouchableOpacity>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center' as const,
-    paddingVertical: 16,
-    width: '100%',
-  },
-  title: {
-    fontSize: 32,
-    fontFamily: '"Fredoka One", "Quicksand", sans-serif',
-    color: '#fff',
-    textShadowColor: 'rgba(0, 0, 0, 0.75)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
-    marginBottom: 16,
-  },
-  worldSection: {
-    width: '100%',
-    marginBottom: 16,
-  },
-  worldHeader: {
-    fontSize: 22,
-    fontWeight: 'bold' as const,
-    fontFamily: '"Fredoka One", "Quicksand", sans-serif',
-    textShadowColor: 'rgba(0, 0, 0, 0.9)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 6,
-    marginBottom: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    backgroundColor: 'rgba(0, 0, 0, 0.35)',
-    borderRadius: 6,
-    overflow: 'hidden' as const,
-    alignSelf: 'flex-start' as const,
-  },
-  levelRow: {
-    flexDirection: 'row' as const,
-    gap: 10,
-    justifyContent: 'center' as const,
-    flexWrap: 'wrap' as const,
-  },
-  levelButton: {
-    width: 90,
-    height: 100,
-    borderRadius: 16,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-    padding: 8,
-  },
-  levelLocked: {
-    backgroundColor: 'rgba(100, 100, 100, 0.5)',
-  },
-  levelLabel: {
-    fontSize: 24,
-    fontWeight: '700' as const,
-    fontFamily: '"Poppins", sans-serif',
-    color: '#fff',
-  },
-  levelDifficulty: {
-    fontSize: 11,
-    fontFamily: '"Quicksand", sans-serif',
-    color: 'rgba(255,255,255,0.8)',
-    textTransform: 'capitalize' as any,
-  },
-  levelLabelLocked: {
-    fontSize: 14,
-    fontFamily: '"Poppins", sans-serif',
-    color: 'rgba(255,255,255,0.4)',
-  },
-  lockIcon: {
-    fontSize: 22,
-  },
-  starsRow: {
-    flexDirection: 'row' as const,
-    gap: 2,
-    marginTop: 2,
-  },
-  starIcon: {
-    fontSize: 14,
-  },
-  starFull: {
-    color: '#FFD93D',
-  },
-  starEmpty: {
-    color: 'rgba(255,255,255,0.4)',
-  },
-  freePlayButton: {
-    marginTop: 16,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: 'rgba(255, 255, 255, 0.4)',
-    paddingVertical: 14,
-    paddingHorizontal: 32,
-    minHeight: 44,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  },
-  freePlayText: {
-    fontSize: 20,
-    fontFamily: '"Quicksand", sans-serif',
-    fontWeight: '700' as const,
-    color: '#fff',
-  },
-  dailyCard: {
-    width: '100%',
-    backgroundColor: 'rgba(255, 152, 0, 0.85)',
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 20,
-    alignItems: 'center' as const,
-  },
-  dailyTitle: {
-    fontSize: 22,
-    fontFamily: '"Fredoka One", "Quicksand", sans-serif',
-    color: '#fff',
-    textShadowColor: 'rgba(0, 0, 0, 0.5)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 3,
-  },
-  dailyDate: {
-    fontSize: 14,
-    fontFamily: '"Quicksand", sans-serif',
-    color: 'rgba(255,255,255,0.9)',
-    marginTop: 2,
-  },
-  dailyStreak: {
-    fontSize: 16,
-    fontFamily: '"Quicksand", sans-serif',
-    fontWeight: '700' as const,
-    color: '#fff',
-    marginTop: 4,
-  },
-  dailySelesai: {
-    marginTop: 8,
-    alignItems: 'center' as const,
-  },
-  dailySelesaiText: {
-    fontSize: 18,
-    fontFamily: '"Quicksand", sans-serif',
-    fontWeight: '700' as const,
-    color: 'rgba(255,255,255,0.7)',
-  },
-  dailyScore: {
-    fontSize: 13,
-    fontFamily: '"Quicksand", sans-serif',
-    color: 'rgba(255,255,255,0.8)',
-    marginTop: 2,
-  },
-  dailyPlayButton: {
-    marginTop: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.3)',
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: 'rgba(255, 255, 255, 0.5)',
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    minHeight: 44,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  },
-  dailyPlayText: {
-    fontSize: 18,
-    fontFamily: '"Quicksand", sans-serif',
-    fontWeight: '700' as const,
-    color: '#fff',
-  },
-});
