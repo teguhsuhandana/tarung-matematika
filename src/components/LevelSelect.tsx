@@ -1,3 +1,5 @@
+import LeaderboardBox from "./LeaderboardBox";
+import * as CloudLB from "../utils/CloudLeaderboard";
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { Level, LevelProgress, LEVELS, isLevelUnlocked } from '../levels';
@@ -160,9 +162,12 @@ export default function LevelSelect({
   t,
 }: LevelSelectProps) {
   const worlds = getWorlds();
+  const syncNow = (u: string) => { const fns = Object.values(CloudLB).filter((v): v is any => typeof v === "function" && v.length >= 2); if (fns[0]) fns[0](u, progress, 0); };
+  useEffect(() => { const u = CloudLB.getSavedAccount(); if (u) syncNow(u); }, [progress]);
 
   return (
     <View style={styles.container}>
+      {React.createElement(LeaderboardBox, { onSync: syncNow })}
       <Text style={styles.title}>{t ? t.selectLevel : 'Select a Level'}</Text>
 
       <DailyChallengeCard

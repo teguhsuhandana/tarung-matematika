@@ -1,5 +1,4 @@
-const BASE_URL =
-  'https://googleapis.com';
+const BASE_URL = "https://googleapis.com";
 
 export interface PlayerAccount {
   username: string;
