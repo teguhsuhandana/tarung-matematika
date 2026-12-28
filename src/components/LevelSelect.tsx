@@ -202,12 +202,11 @@ export default function LevelSelect({
 
   return (
     <View style={styles.container}>
-      {/* MENU BUAT AKUN & PERINGKAT */}
       <View style={styles.accountCard}>
         <View style={styles.accountHeaderRow}>
           <Text style={styles.accountTitle}>
             {accountName
-              ? `\uD83D\uDC64 Akun Aktif: ${accountName}`
+              ? '\uD83D\uDC64 Akun Aktif: ' + accountName
               : '\uD83D\uDC64 Buat / Masuk Akun Siswa'}
           </Text>
           <TouchableOpacity
@@ -271,7 +270,7 @@ export default function LevelSelect({
                         ? '\uD83E\uDD48'
                         : idx === 2
                           ? '\uD83E\uDD49'
-                          : `#${idx + 1}`}
+                          : '#' + (idx + 1)}
                   </Text>
                   <Text style={styles.lbName}>{item.username}</Text>
                   <Text style={styles.lbStats}>
@@ -320,27 +319,24 @@ export default function LevelSelect({
                             WORLD_COLORS[level.world] ||
                             'rgba(255,255,255,0.2)',
                         }
-: styles.levelLocked,
-]}
+                      : styles.levelLocked,
+                  ]}
 onPress={() => unlocked && onSelectLevel(level)}
 disabled={!unlocked}
 accessibilityLabel={
 unlocked
-? Level ${level.id}: ${level.name}
-: Level ${level.id} terkunci
+? 'Level ' + level.id + ': ' + level.name
+: 'Level ' + level.id + ' terkunci'
 }
 accessibilityRole="button"
 >
 {unlocked ? (
-<>
 {completed ? (
 
 ) : (
 )}
-</>
+
 ) : (
-<>
-</>
 )}
 
 );
@@ -549,6 +545,10 @@ alignItems: 'center',
 justifyContent: 'center',
 borderWidth: 1,
 borderColor: 'rgba(255, 255, 255, 0.35)',
+},
+levelContent: {
+alignItems: 'center',
+justifyContent: 'center',
 },
 levelLocked: {
 backgroundColor: 'rgba(15, 23, 42, 0.55)',
