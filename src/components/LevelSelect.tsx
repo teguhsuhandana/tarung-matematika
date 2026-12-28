@@ -320,3 +320,284 @@ export default function LevelSelect({
                             WORLD_COLORS[level.world] ||
                             'rgba(255,255,255,0.2)',
                         }
+: styles.levelLocked,
+]}
+onPress={() => unlocked && onSelectLevel(level)}
+disabled={!unlocked}
+accessibilityLabel={
+unlocked
+? Level ${level.id}: ${level.name}
+: Level ${level.id} terkunci
+}
+accessibilityRole="button"
+>
+{unlocked ? (
+<>
+{completed ? (
+
+) : (
+)}
+</>
+) : (
+<>
+</>
+)}
+
+);
+})}
+
+
+))}
+);
+}
+const styles = StyleSheet.create({
+container: {
+width: '100%',
+maxWidth: 680,
+alignItems: 'center',
+paddingHorizontal: 16,
+paddingBottom: 32,
+},
+accountCard: {
+width: '100%',
+backgroundColor: 'rgba(15, 23, 42, 0.72)',
+borderRadius: 14,
+padding: 14,
+marginBottom: 16,
+borderWidth: 1,
+borderColor: 'rgba(255, 255, 255, 0.2)',
+},
+accountHeaderRow: {
+flexDirection: 'row',
+justifyContent: 'space-between',
+alignItems: 'center',
+marginBottom: 10,
+},
+accountTitle: {
+color: '#fff',
+fontSize: 15,
+fontWeight: '700',
+},
+rankToggleBtn: {
+backgroundColor: 'rgba(255, 217, 61, 0.2)',
+paddingHorizontal: 10,
+paddingVertical: 5,
+borderRadius: 8,
+borderWidth: 1,
+borderColor: 'rgba(255, 217, 61, 0.5)',
+},
+rankToggleText: {
+color: '#FFD93D',
+fontSize: 13,
+fontWeight: '700',
+},
+accountInputRow: {
+flexDirection: 'row',
+gap: 8,
+alignItems: 'center',
+},
+accountSaveBtn: {
+backgroundColor: '#22C55E',
+paddingHorizontal: 14,
+paddingVertical: 9,
+borderRadius: 8,
+},
+accountSaveText: {
+color: '#fff',
+fontSize: 13,
+fontWeight: '700',
+},
+leaderboardBox: {
+marginTop: 12,
+paddingTop: 10,
+borderTopWidth: 1,
+borderTopColor: 'rgba(255, 255, 255, 0.15)',
+},
+lbHeaderRow: {
+flexDirection: 'row',
+justifyContent: 'space-between',
+alignItems: 'center',
+marginBottom: 8,
+},
+lbTitle: {
+color: '#FFD93D',
+fontSize: 14,
+fontWeight: '700',
+},
+lbRefresh: {
+color: '#93C5FD',
+fontSize: 12,
+fontWeight: '600',
+},
+lbEmpty: {
+color: 'rgba(255, 255, 255, 0.7)',
+fontSize: 13,
+fontStyle: 'italic',
+},
+lbRow: {
+flexDirection: 'row',
+alignItems: 'center',
+paddingVertical: 5,
+borderBottomWidth: 1,
+borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+},
+lbRank: {
+width: 34,
+color: '#fff',
+fontSize: 14,
+fontWeight: '700',
+},
+lbName: {
+flex: 1,
+color: '#fff',
+fontSize: 14,
+fontWeight: '600',
+},
+lbStats: {
+color: '#FDE047',
+fontSize: 13,
+fontWeight: '700',
+},
+title: {
+fontSize: 26,
+fontWeight: '800',
+color: '#fff',
+marginBottom: 14,
+textShadowColor: 'rgba(0,0,0,0.4)',
+textShadowOffset: { width: 0, height: 2 },
+textShadowRadius: 4,
+},
+dailyCard: {
+width: '100%',
+backgroundColor: 'rgba(255, 255, 255, 0.14)',
+borderRadius: 14,
+padding: 16,
+alignItems: 'center',
+marginBottom: 20,
+borderWidth: 1,
+borderColor: 'rgba(255, 217, 61, 0.45)',
+},
+dailyTitle: {
+fontSize: 18,
+fontWeight: '800',
+color: '#FFD93D',
+},
+dailyDate: {
+fontSize: 13,
+color: 'rgba(255, 255, 255, 0.85)',
+marginTop: 2,
+},
+dailyStreak: {
+fontSize: 14,
+fontWeight: '700',
+color: '#FF9F43',
+marginTop: 6,
+},
+dailyCompleted: {
+marginTop: 10,
+alignItems: 'center',
+},
+dailyCompletedText: {
+fontSize: 15,
+fontWeight: '700',
+color: '#4ADE80',
+},
+dailyScore: {
+fontSize: 13,
+color: '#fff',
+marginTop: 2,
+},
+dailyPlayButton: {
+marginTop: 12,
+backgroundColor: '#F59E0B',
+paddingHorizontal: 20,
+paddingVertical: 10,
+borderRadius: 10,
+},
+dailyPlayText: {
+color: '#fff',
+fontWeight: '800',
+fontSize: 14,
+},
+worldSection: {
+width: '100%',
+marginBottom: 18,
+},
+worldHeader: {
+fontSize: 18,
+fontWeight: '800',
+marginBottom: 10,
+},
+levelRow: {
+flexDirection: 'row',
+flexWrap: 'wrap',
+gap: 10,
+},
+levelButton: {
+width: '30%',
+minWidth: 92,
+borderRadius: 12,
+paddingVertical: 12,
+paddingHorizontal: 8,
+alignItems: 'center',
+justifyContent: 'center',
+borderWidth: 1,
+borderColor: 'rgba(255, 255, 255, 0.35)',
+},
+levelLocked: {
+backgroundColor: 'rgba(15, 23, 42, 0.55)',
+borderColor: 'rgba(255, 255, 255, 0.15)',
+},
+levelNumber: {
+fontSize: 20,
+fontWeight: '900',
+color: '#fff',
+},
+levelNumberLocked: {
+fontSize: 15,
+fontWeight: '700',
+color: 'rgba(255, 255, 255, 0.45)',
+marginTop: 2,
+},
+levelName: {
+fontSize: 12,
+fontWeight: '600',
+color: '#fff',
+marginTop: 2,
+marginBottom: 4,
+},
+starsRow: {
+flexDirection: 'row',
+gap: 2,
+},
+starIcon: {
+fontSize: 14,
+},
+starFull: {
+color: '#FFF59D',
+},
+starEmpty: {
+color: 'rgba(255, 255, 255, 0.4)',
+},
+levelUnplayed: {
+fontSize: 13,
+color: 'rgba(255, 255, 255, 0.6)',
+},
+lockIcon: {
+fontSize: 18,
+},
+freePlayButton: {
+marginTop: 8,
+backgroundColor: 'rgba(59, 130, 246, 0.85)',
+paddingHorizontal: 28,
+paddingVertical: 14,
+borderRadius: 12,
+borderWidth: 1,
+borderColor: 'rgba(255, 255, 255, 0.4)',
+},
+freePlayText: {
+color: '#fff',
+fontSize: 16,
+fontWeight: '800',
+},
+});
