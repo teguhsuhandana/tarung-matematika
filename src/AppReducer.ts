@@ -396,7 +396,16 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
           },
         });
       }
-      let val = randomNumber();
+      const mList2 = ['addition', 'subtraction', 'multiplication', 'division'] as const;
+      const nextMode2 = state.currentLevel?.world === 'mixed' ? mList2[Math.floor(Math.random() * 4)] : state.mode;
+      const nextOp2 = OPERATORS[nextMode2 as keyof typeof OPERATORS] || state.operator;
+      let val = (() => {
+        if (nextMode2 === 'addition') return [Math.floor(Math.random()*20)+5, Math.floor(Math.random()*20)+5];
+        if (nextMode2 === 'subtraction') { const b = Math.floor(Math.random()*15)+3; return [b + Math.floor(Math.random()*20)+2, b]; }
+        if (nextMode2 === 'multiplication') return [Math.floor(Math.random()*9)+2, Math.floor(Math.random()*9)+2];
+        if (nextMode2 === 'division') { const b = Math.floor(Math.random()*8)+2; return [b * (Math.floor(Math.random()*9)+2), b]; }
+        return randomNumber();
+      })();
       switch (state.mode) {
         case 'division': {
           state.operator = '/';
@@ -426,6 +435,8 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
         modeType: state.modeType,
         val1: val[0],
         val2: val[1],
+        operator: nextOp2,
+        mode: nextMode2,
         operator: state.operator,
         bestScore: state.bestScore,
         questionStartTime: Date.now(),
@@ -436,7 +447,7 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
         answerMode: state.answerMode,
         choices:
           state.answerMode === 'choose'
-            ? generateChoices(computeAnswer(val[0], state.operator, val[1]))
+            ? generateChoices(computeAnswer(val[0], nextOp2, val[1]))
             : [],
         currentLevel: state.currentLevel,
         levelProgress: state.levelProgress,
@@ -841,8 +852,10 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
 
     case TYPES.SELECT_LEVEL: {
       const level = action.payload as Level;
-      const op = OPERATORS[level.world as keyof typeof OPERATORS] || OPERATORS.addition;
-      const mode = (level.world === 'mixed' ? 'addition' : level.world) as keyof typeof OPERATORS;
+      const mList = ['addition', 'subtraction', 'multiplication', 'division'] as const;
+      const pickedMode = level.world === 'mixed' ? mList[Math.floor(Math.random() * 4)] : (level.world as keyof typeof OPERATORS);
+      const op = OPERATORS[pickedMode] || OPERATORS.addition;
+      const mode = pickedMode;
       const difficulty = level.difficulty as keyof typeof DIFFICULTIES;
       let val = randomNumber(difficulty, mode);
       const choices =

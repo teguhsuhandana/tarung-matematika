@@ -1,6 +1,6 @@
 {
-  "short_name": "BattleMath",
-  "name": "Battle Math - Math Game for Kids",
+  "short_name": "TarungMath",
+  "name": "Tarung Matematika",
   "icons": [
     {
       "src": "favicon.ico",
@@ -12,5 +12,6 @@
   "display": "standalone",
   "theme_color": "#FFD93D",
   "background_color": "#FF8C00",
-  "description": "A fun math game for kids! Defeat enemies by solving math problems."
+  "description": "A fun math game for kids! Defeat enemies by solving math problems.",
+  "lang": "id"
 }
