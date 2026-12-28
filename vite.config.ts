@@ -9,8 +9,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Battle Math - Math Game for Kids',
-        short_name: 'BattleMath',
+        name: 'War of Math - Math Game for Kids',
+        short_name: 'War of Math',
         description:
           'A fun math game for kids! Defeat enemies by solving math problems.',
         theme_color: '#FFD93D',

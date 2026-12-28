@@ -6,7 +6,7 @@ export const id: Translations = {
     'Tanpa hitung mundur. Jawaban benar mendapat poin sama di kecepatan berapa pun. Rekor latihan disimpan terpisah.',
   practiceRecords: 'Menampilkan rekor latihan',
   timedRecords: 'Menampilkan rekor berwaktu',
-  title: 'Battle Math',
+  title: 'War of Math',
   submit: 'Jawab',
   submitAnswer: 'Kirim jawaban',
   backspace: 'Hapus',

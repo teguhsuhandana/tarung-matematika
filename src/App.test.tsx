@@ -19,7 +19,7 @@ import { act, render, screen, fireEvent, within } from '@testing-library/react';
 it('renders without crashing', () => {
   render(<App />);
 
-  expect(screen.getByText(/Battle Math/)).toBeInTheDocument();
+  expect(screen.getByText(/War of Math/)).toBeInTheDocument();
 });
 
 it('changes translated labels through settings without corrupting the daily challenge', () => {
@@ -274,7 +274,7 @@ it('opens without overwriting unreadable saved game state', () => {
 
   render(<App />);
 
-  expect(screen.getByText(/Battle Math/)).toBeInTheDocument();
+  expect(screen.getByText(/War of Math/)).toBeInTheDocument();
   expect(localStorage.getItem('state')).toBe('{"truncated":');
 });
 

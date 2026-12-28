@@ -8,7 +8,7 @@ export const en: Translations = {
   timedRecords: 'Showing timed records',
 
   // UI
-  title: 'Battle Math',
+  title: 'War of Math',
   submit: 'Submit',
   submitAnswer: 'Submit answer',
   backspace: 'Backspace',
