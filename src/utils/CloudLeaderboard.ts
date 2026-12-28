@@ -1,4 +1,4 @@
-const BASE_URL = "https://googleapis.com";
+const BASE_URL = "https://https://googleapis.com/v1/projects/tarung-matematika/databases/(default)/documents/leaderboard";
 
 export interface PlayerAccount {
   username: string;
