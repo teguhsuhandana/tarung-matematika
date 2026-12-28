@@ -348,6 +348,12 @@ accessibilityRole="button"
 
 
 ))}
+<TouchableOpacity
+style={styles.freePlayButton}
+onPress={onFreePlay}
+accessibilityLabel={t ? t.freePlay : 'Main Bebas'}
+accessibilityRole="button"
+>
 );
 }
 const styles = StyleSheet.create({
